@@ -598,8 +598,13 @@ final class CosmeticService implements Listener {
         CosmeticKinds.MountKind mount = store.isOff(uuid, CosmeticStore.Slot.MOUNT)
                 ? null : CosmeticKinds.MountKind.parse(record.mount);
         if (mount == null) {
+            boolean wasRiding = riding(state);
             removeRider(state);
             state.mount = null;
+            if (wasRiding) {
+                // /afklook mount で外したとき
+                pulseSneakAfterRiderRemoved(player);
+            }
         } else if (state.mount != mount || state.rider == null || !state.rider.isValid()
                 // 乗せずに動かす魚は、別のワールドに残っていたら出し直す
                 || (follows(state.rider) ? !state.rider.getWorld().equals(player.getWorld())
@@ -663,6 +668,7 @@ final class CosmeticService implements Listener {
 
     private void clear(Player player, UUID uuid) {
         Active state = active.remove(uuid);
+        boolean wasRiding = state != null && riding(state);
         if (state != null) {
             removeDisplays(state);
             removeRider(state);
@@ -674,6 +680,21 @@ final class CosmeticService implements Listener {
             if (state != null && Boolean.TRUE.equals(state.seatedRider) && player.isInsideVehicle()) {
                 resendSeatedLater(player);
             }
+            if (wasRiding) {
+                pulseSneakAfterRiderRemoved(player);
+            }
+        }
+    }
+
+    /**
+     * 立っている人の頭 MOB(魚を除く)を外したあと、統合版に本人の名前を出させる。
+     * MOB を出したときにスニークの切り替えで本人の名前を隠させているので、外しただけでは隠れたまま(名前が 0 個)になる。
+     * Paper は乗客の変化を tick の最後に送るので、次の tick に切り替える(同じ tick だと MOB が残った状態で判定される)。
+     * 座っている人は座席の出し直し(resendSeatedLater)に任せ、停止中は予約しない。
+     */
+    private void pulseSneakAfterRiderRemoved(Player player) {
+        if (plugin.isEnabled() && !player.isInsideVehicle()) {
+            pulseSneakLater(player, 1L);
         }
     }
 
