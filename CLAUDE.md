@@ -12,7 +12,7 @@ AxAFKZone の放置ゾーンにいるプレイヤーを、今週の累計でサ�
 - 作業後は、変更・追加・削除したファイルの一覧と変更内容を報告する。
 - 仕様を変えたら README.md と docs/spec.md も合わせて更新する。下の「機能の一覧」が変わるときは CLAUDE.md も更新する。
 - `git push` の前には必ず確認を取る。コミットは意味のある単位で分ける。
-- リポジトリへの初回の `git push` の前には、「GitHub で Watch 設定(Custom → Issues・Pull requests・Security alerts)と、Private vulnerability reporting・CodeQL の有効化はしましたか?」と日本語で確認する。自動 Watch は廃止されており、設定しないと issue や PR の通知が届かない。
+- リポジトリへの初回の `git push` の前には、「GitHub で Watch 設定(Custom → Issues・Pull requests・Security alerts)と、Private vulnerability reporting・CodeQL・Secret scanning(Push protection を含む)・Dependabot alerts の有効化はしましたか?」と日本語で確認する。自動 Watch は廃止されており、設定しないと issue や PR の通知が届かない。
 - コミットメッセージや PR に `Co-Authored-By: Claude` などの署名を付けない。`.claude/` は Git に入れない(`.git/info/exclude` で除外する)。
 - 実装中に設計の抜けや穴に気づいたら、黙って対処せず報告して相談する。
 - プルリクエストをチェックするときは、docs/review.md の観点で確認して報告する。
