@@ -15,37 +15,50 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.Hangable;
 import org.bukkit.block.data.MultipleFacing;
+import org.bukkit.block.data.type.CaveVinesPlant;
 import org.bukkit.block.data.type.HangingMoss;
 import org.bukkit.entity.Ageable;
+import org.bukkit.entity.Allay;
 import org.bukkit.entity.Axolotl;
+import org.bukkit.entity.Bat;
 import org.bukkit.entity.Bee;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Camel;
 import org.bukkit.entity.Cat;
 import org.bukkit.entity.Chicken;
 import org.bukkit.entity.Cow;
+import org.bukkit.entity.Creaking;
 import org.bukkit.entity.Creeper;
 import org.bukkit.entity.Display;
+import org.bukkit.entity.Dolphin;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Fish;
 import org.bukkit.entity.Fox;
 import org.bukkit.entity.Frog;
+import org.bukkit.entity.Ghast;
 import org.bukkit.entity.Goat;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
+import org.bukkit.entity.IronGolem;
 import org.bukkit.entity.MushroomCow;
+import org.bukkit.entity.Ocelot;
 import org.bukkit.entity.Panda;
 import org.bukkit.entity.Parrot;
 import org.bukkit.entity.Pig;
+import org.bukkit.entity.Piglin;
+import org.bukkit.entity.PiglinAbstract;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.PolarBear;
+import org.bukkit.entity.Projectile;
 import org.bukkit.entity.PufferFish;
 import org.bukkit.entity.Rabbit;
 import org.bukkit.entity.Salmon;
 import org.bukkit.entity.Sheep;
 import org.bukkit.entity.Sittable;
+import org.bukkit.entity.Snowman;
 import org.bukkit.entity.Slime;
 import org.bukkit.entity.Sniffer;
 import org.bukkit.entity.TextDisplay;
@@ -57,7 +70,9 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.CreeperPowerEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityCombustEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.event.entity.EntityDropItemEvent;
@@ -66,6 +81,7 @@ import org.bukkit.event.entity.EntityMountEvent;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.entity.EntityTransformEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerBucketEntityEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
@@ -706,24 +722,40 @@ final class CosmeticService implements Listener {
         }
         switch (kind) {
             case SMOKE -> world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, loc.clone().add(0.0, 0.35, 0.0), 1, 0.12, 0.02, 0.12, 0.0);
+            case WHITE_SMOKE -> world.spawnParticle(Particle.WHITE_SMOKE, loc.clone().add(0.0, 0.45, 0.0), 1, 0.12, 0.04, 0.12, 0.0);
             case SPORE -> world.spawnParticle(Particle.SPORE_BLOSSOM_AIR, loc.clone().add(0.0, 1.1, 0.0), 2, 0.35, 0.35, 0.35, 0.0);
+            case CRIMSON_SPORE -> world.spawnParticle(Particle.CRIMSON_SPORE, loc.clone().add(0.0, 1.1, 0.0), 2, 0.28, 0.25, 0.28, 0.0);
+            case WARPED_SPORE -> world.spawnParticle(Particle.WARPED_SPORE, loc.clone().add(0.0, 1.1, 0.0), 2, 0.28, 0.25, 0.28, 0.0);
             case CHERRY -> world.spawnParticle(Particle.CHERRY_LEAVES, loc.clone().add(0.0, 2.0, 0.0), 1, 0.2, 0.08, 0.2, 0.0);
             case FIREFLY -> world.spawnParticle(Particle.FIREFLY, loc.clone().add(0.0, 1.05, 0.0), 1, 0.4, 0.3, 0.4, 0.0);
             case SNOW -> world.spawnParticle(Particle.SNOWFLAKE, loc.clone().add(0.0, 2.05, 0.0), 1, 0.22, 0.08, 0.22, 0.0);
+            case ASH -> world.spawnParticle(Particle.ASH, loc.clone().add(0.0, 1.8, 0.0), 1, 0.2, 0.15, 0.2, 0.0);
+            case WHITE_ASH -> world.spawnParticle(Particle.WHITE_ASH, loc.clone().add(0.0, 1.8, 0.0), 1, 0.2, 0.15, 0.2, 0.0);
+            case MYCELIUM -> world.spawnParticle(Particle.MYCELIUM, loc.clone().add(0.0, 0.15, 0.0), 2, 0.25, 0.05, 0.25, 0.0);
+            case SOUL -> world.spawnParticle(Particle.SOUL, loc.clone().add(0.0, 1.0, 0.0), 1, 0.2, 0.25, 0.2, 0.0);
+            case PALE_OAK -> world.spawnParticle(Particle.PALE_OAK_LEAVES, loc.clone().add(0.0, 2.0, 0.0), 1, 0.2, 0.08, 0.2, 0.0);
+            case FALLING_SPORE -> world.spawnParticle(Particle.FALLING_SPORE_BLOSSOM, loc.clone().add(0.0, 1.9, 0.0), 1, 0.18, 0.08, 0.18, 0.0);
+            case SCULK_SOUL -> world.spawnParticle(Particle.SCULK_SOUL, loc.clone().add(0.0, 1.0, 0.0), 1, 0.18, 0.2, 0.18, 0.0);
+            case DRIP -> world.spawnParticle(Particle.DRIPPING_DRIPSTONE_WATER, loc.clone().add(0.0, 1.7, 0.0), 1, 0.12, 0.02, 0.12, 0.0);
+            case COMPOST -> world.spawnParticle(Particle.COMPOSTER, loc.clone().add(0.0, 0.4, 0.0), 2, 0.2, 0.08, 0.2, 0.0);
+            case SIGNAL_SMOKE -> world.spawnParticle(Particle.CAMPFIRE_SIGNAL_SMOKE, loc.clone().add(0.0, 0.6, 0.0), 1, 0.08, 0.15, 0.08, 0.0);
         }
     }
 
     private void spawnDisplays(Player player, CosmeticKinds.BlockKind kind, Active state) {
-        // 位置はブロックの中心ではなく角が基準
+        // 位置はブロックの中心ではなく角が基準。
+        // 表示の向きは 0 なので、顔はどの方角でもこの座標に来る。
+        // 足元の基準が y=-1.76 なので、あごは約 -0.45、頭頂は約 0。
+        // 体の分は上端を -0.62 以下にし、顔の周り（水平に中心から約 0.4）には置かない。
         Offset[] offsets = switch (kind) {
             case COBWEB -> new Offset[] {
-                    new Offset(-0.25f, -0.15f, 0.05f, 0.42f),
-                    new Offset(0.2f, 0.05f, -0.15f, 0.38f)
+                    new Offset(-0.25f, -1.04f, 0.05f, 0.42f),
+                    new Offset(0.40f, 0.16f, -0.42f, 0.36f)
             };
-            // 肩と背中、脇から葉が生えている。上端は目より下
-            case AZALEA -> new Offset[] {
-                    new Offset(-0.34f, -0.82f, -0.02f, 0.36f),
-                    new Offset(0.06f, -0.78f, 0.12f, 0.32f),
+            // 肩と背中、脇から葉が生えている。上端はあごより下。花の無い葉とペールオークも同じ位置
+            case AZALEA, AZALEA_LEAVES, PALE_OAK_LEAVES -> new Offset[] {
+                    new Offset(-0.34f, -0.98f, -0.02f, 0.36f),
+                    new Offset(0.06f, -0.94f, 0.12f, 0.32f),
                     new Offset(-0.12f, -0.98f, 0.20f, 0.34f),
                     new Offset(-0.30f, -1.22f, -0.10f, 0.28f),
                     new Offset(0.22f, -1.05f, -0.16f, 0.26f)
@@ -734,33 +766,33 @@ final class CosmeticService implements Listener {
                     ground(0.045f, -1.76f, -0.515f, 0.45f),
                     ground(-0.155f, -1.76f, 0.065f, 0.45f)
             };
-            // 肩・背中・脚に薄く生えた苔。カーペットは底面だけなので、角の高さが見た目の高さ
-            case MOSS -> new Offset[] {
-                    sheet(-0.22f, -0.50f, -0.06f, 0.40f, 1.0f, 0.34f, 0f, 0f, 0f),
-                    sheet(0.02f, -0.52f, 0.04f, 0.34f, 1.0f, 0.30f, 0f, 0f, 0f),
+            // 肩・背中・脚に薄く生えた苔。カーペットは底面だけなので、角の高さが見た目の高さ。ペールも同じ
+            case MOSS, PALE_MOSS -> new Offset[] {
+                    sheet(-0.22f, -0.72f, -0.06f, 0.40f, 1.0f, 0.34f, 0f, 0f, 0f),
+                    sheet(0.02f, -0.74f, 0.04f, 0.34f, 1.0f, 0.30f, 0f, 0f, 0f),
                     sheet(-0.10f, -0.78f, 0.18f, 0.36f, 1.0f, 0.28f, 0f, 0f, 0f),
                     sheet(-0.08f, -1.28f, -0.05f, 0.32f, 1.0f, 0.28f, 0f, 0f, 0f),
                     sheet(0.12f, -1.18f, 0.08f, 0.28f, 1.0f, 0.24f, 0f, 12f, 0f)
             };
-            // 肩と背中に盛り上がった苔の塊。厚みは低くして、貼り付いて生えたようにする
-            case MOSS_BLOCK -> new Offset[] {
-                    sheet(-0.30f, -0.66f, -0.04f, 0.26f, 0.14f, 0.22f, 0f, 0f, 0f),
-                    sheet(0.08f, -0.60f, 0.02f, 0.22f, 0.12f, 0.20f, 0f, 0f, 0f),
+            // 肩と背中に盛り上がった苔の塊。厚みは低くして、貼り付いて生えたようにする。ペールも同じ
+            case MOSS_BLOCK, PALE_MOSS_BLOCK -> new Offset[] {
+                    sheet(-0.30f, -0.76f, -0.04f, 0.26f, 0.14f, 0.22f, 0f, 0f, 0f),
+                    sheet(0.08f, -0.74f, 0.02f, 0.22f, 0.12f, 0.20f, 0f, 0f, 0f),
                     sheet(-0.08f, -0.90f, 0.18f, 0.28f, 0.14f, 0.18f, 0f, 0f, 0f),
                     sheet(0.22f, -1.14f, -0.08f, 0.16f, 0.16f, 0.20f, 0f, 0f, 0f)
             };
-            // 面だけの蔓。胴の横、背中、腹、肩、脚に沿わせる。目の正面は空けておく
+            // 面だけの蔓。胴の横、背中、腹、脚に沿わせる。顔の高さには被せない
             case VINE -> new Offset[] {
-                    sheet(-0.42f, -1.35f, -0.18f, 0.08f, 0.85f, 0.40f, 0f, 0f, 0f, BlockFace.WEST, BlockFace.EAST),
-                    sheet(0.32f, -1.25f, -0.05f, 0.07f, 0.70f, 0.32f, 0f, 0f, 0f, BlockFace.EAST, BlockFace.WEST),
-                    sheet(-0.20f, -0.98f, 0.28f, 0.45f, 0.50f, 0.06f, 0f, 18f, 0f, BlockFace.SOUTH, BlockFace.NORTH),
+                    sheet(-0.42f, -1.47f, -0.18f, 0.08f, 0.85f, 0.40f, 0f, 0f, 0f, BlockFace.WEST, BlockFace.EAST),
+                    sheet(0.32f, -1.32f, -0.05f, 0.07f, 0.70f, 0.32f, 0f, 0f, 0f, BlockFace.EAST, BlockFace.WEST),
+                    sheet(-0.20f, -1.12f, 0.28f, 0.45f, 0.50f, 0.06f, 0f, 18f, 0f, BlockFace.SOUTH, BlockFace.NORTH),
                     sheet(-0.10f, -1.18f, -0.38f, 0.32f, 0.40f, 0.06f, 0f, -12f, 0f, BlockFace.NORTH, BlockFace.SOUTH),
-                    sheet(-0.34f, -0.68f, 0.02f, 0.10f, 0.35f, 0.28f, 0f, 0f, 25f, BlockFace.WEST, BlockFace.EAST),
+                    sheet(-0.34f, -1.15f, 0.02f, 0.10f, 0.35f, 0.28f, 0f, 0f, 25f, BlockFace.WEST, BlockFace.EAST),
                     sheet(0.18f, -1.62f, 0.05f, 0.06f, 0.45f, 0.18f, 0f, 0f, 0f, BlockFace.EAST, BlockFace.WEST)
             };
             // ポーション材料の小さい茶キノコ。体からと、足元に複数本
             case BROWN_MUSHROOM -> new Offset[] {
-                    new Offset(-0.30f, -0.82f, -0.02f, 0.32f),
+                    new Offset(-0.30f, -0.94f, -0.02f, 0.32f),
                     new Offset(-0.06f, -0.96f, 0.18f, 0.34f),
                     new Offset(0.16f, -1.08f, -0.12f, 0.28f),
                     ground(-0.42f, -1.76f, -0.22f, 0.42f),
@@ -771,8 +803,8 @@ final class CosmeticService implements Listener {
             };
             // ポーション材料の小さい赤キノコ。配置は茶とずらす
             case RED_MUSHROOM -> new Offset[] {
-                    new Offset(0.08f, -0.76f, 0.04f, 0.30f),
-                    new Offset(-0.22f, -0.90f, 0.16f, 0.32f),
+                    new Offset(0.08f, -0.92f, 0.04f, 0.30f),
+                    new Offset(-0.22f, -0.96f, 0.16f, 0.32f),
                     new Offset(-0.28f, -1.14f, -0.08f, 0.28f),
                     ground(-0.28f, -1.76f, -0.40f, 0.40f),
                     ground(0.18f, -1.76f, -0.12f, 0.44f),
@@ -780,30 +812,105 @@ final class CosmeticService implements Listener {
                     ground(0.05f, -1.76f, 0.28f, 0.42f),
                     ground(0.30f, -1.76f, 0.32f, 0.34f)
             };
-            // 枯れ木。肩・背中・脇と、足元に数本。上端は目より下
+            // 枯れ木。肩より下、背中、脇と、足元に数本。上端はあごより下
             case DEAD_BUSH -> new Offset[] {
-                    new Offset(-0.32f, -0.90f, -0.02f, 0.42f),
-                    new Offset(-0.08f, -1.02f, 0.18f, 0.44f),
+                    new Offset(-0.32f, -1.04f, -0.02f, 0.42f),
+                    new Offset(-0.08f, -1.08f, 0.18f, 0.44f),
                     new Offset(0.16f, -1.16f, -0.08f, 0.36f),
                     ground(-0.36f, -1.76f, -0.16f, 0.48f),
                     ground(0.10f, -1.76f, -0.40f, 0.44f),
                     ground(-0.08f, -1.76f, 0.14f, 0.50f)
             };
-            // ペールの垂れ苔。先端の十字を、胴の横・背中・肩・脚に垂らす
+            // ペールの垂れ苔。先端の十字を、胴の横・背中・肩より下・脚に垂らす
             case PALE_HANGING_MOSS -> new Offset[] {
-                    sheet(-0.40f, -1.28f, -0.06f, 0.32f, 0.74f, 0.32f, 0f, 0f, 0f),
-                    sheet(0.16f, -1.18f, 0.02f, 0.28f, 0.64f, 0.28f, 0f, 0f, 0f),
-                    sheet(-0.12f, -1.08f, 0.20f, 0.36f, 0.58f, 0.28f, 0f, 0f, 0f),
-                    sheet(-0.30f, -0.80f, 0.00f, 0.26f, 0.34f, 0.26f, 0f, 0f, 0f),
+                    sheet(-0.40f, -1.36f, -0.06f, 0.32f, 0.74f, 0.32f, 0f, 0f, 0f),
+                    sheet(0.16f, -1.26f, 0.02f, 0.28f, 0.64f, 0.28f, 0f, 0f, 0f),
+                    sheet(-0.12f, -1.20f, 0.20f, 0.36f, 0.58f, 0.28f, 0f, 0f, 0f),
+                    sheet(-0.30f, -1.00f, 0.00f, 0.26f, 0.34f, 0.26f, 0f, 0f, 0f),
                     sheet(0.12f, -1.62f, 0.04f, 0.24f, 0.46f, 0.22f, 0f, 0f, 0f)
             };
-            // ペールオークの葉。開花したツツジの葉と同じ位置
-            case PALE_OAK_LEAVES -> new Offset[] {
-                    new Offset(-0.34f, -0.82f, -0.02f, 0.36f),
-                    new Offset(0.06f, -0.78f, 0.12f, 0.32f),
-                    new Offset(-0.12f, -0.98f, 0.20f, 0.34f),
-                    new Offset(-0.30f, -1.22f, -0.10f, 0.28f),
-                    new Offset(0.22f, -1.05f, -0.16f, 0.26f)
+            // 垂れ根。ブロックの上端から下がるので、上端をあごより下にして肩から脚へ置く
+            case HANGING_ROOTS -> new Offset[] {
+                    new Offset(-0.32f, -1.02f, 0.00f, 0.40f),
+                    new Offset(0.12f, -0.98f, 0.10f, 0.36f),
+                    new Offset(-0.06f, -1.15f, 0.16f, 0.34f),
+                    new Offset(0.20f, -1.35f, -0.06f, 0.30f)
+            };
+            // グロウリケン。ツタより短く、体に貼る
+            case GLOW_LICHEN -> new Offset[] {
+                    sheet(-0.40f, -1.05f, -0.10f, 0.06f, 0.42f, 0.28f, 0f, 0f, 0f, BlockFace.WEST, BlockFace.EAST),
+                    sheet(0.30f, -0.99f, 0.02f, 0.06f, 0.36f, 0.24f, 0f, 0f, 0f, BlockFace.EAST, BlockFace.WEST),
+                    sheet(-0.12f, -1.02f, 0.26f, 0.32f, 0.28f, 0.05f, 0f, 10f, 0f, BlockFace.SOUTH, BlockFace.NORTH),
+                    sheet(0.04f, -1.30f, -0.28f, 0.24f, 0.30f, 0.05f, 0f, -8f, 0f, BlockFace.NORTH, BlockFace.SOUTH)
+            };
+            // 胞子の花。ブロックの下面に咲くので、立方体ごとあごより下に置く
+            case SPORE_BLOSSOM -> new Offset[] {
+                    new Offset(-0.26f, -1.04f, 0.02f, 0.42f),
+                    new Offset(0.12f, -1.00f, 0.10f, 0.38f),
+                    new Offset(-0.04f, -0.98f, 0.18f, 0.36f)
+            };
+            // アイブロッサム。閉じた花と開いた花。小さい花を体と足元に
+            case EYEBLOSSOM, OPEN_EYEBLOSSOM -> new Offset[] {
+                    new Offset(-0.22f, -0.92f, 0.04f, 0.28f),
+                    new Offset(0.10f, -1.05f, 0.14f, 0.26f),
+                    ground(-0.24f, -1.76f, -0.18f, 0.32f),
+                    ground(0.16f, -1.76f, 0.06f, 0.30f)
+            };
+            // 低い草、シダ、乾燥した草、海草。枯れ木より小さく、足元も上がる
+            case SHORT_GRASS, FERN, DRY_GRASS, SEAGRASS -> new Offset[] {
+                    new Offset(-0.26f, -0.96f, 0.00f, 0.34f),
+                    new Offset(0.10f, -1.08f, 0.14f, 0.30f),
+                    ground(-0.28f, -1.76f, -0.12f, 0.38f),
+                    ground(0.14f, -1.76f, 0.08f, 0.34f)
+            };
+            // 茂み、ホタルの茂み、ツツジの株。枯れ木と同じ位置
+            case BUSH, FIREFLY_BUSH, AZALEA_BUSH -> new Offset[] {
+                    new Offset(-0.32f, -1.04f, -0.02f, 0.42f),
+                    new Offset(-0.08f, -1.08f, 0.18f, 0.44f),
+                    new Offset(0.16f, -1.16f, -0.08f, 0.36f),
+                    ground(-0.36f, -1.76f, -0.16f, 0.48f),
+                    ground(0.10f, -1.76f, -0.40f, 0.44f),
+                    ground(-0.08f, -1.76f, 0.14f, 0.50f)
+            };
+            // 洞窟ツタ。実なしと実付きは別枠。上から垂れるので、上端をあごより下にして肩から脚へ。昆布とネザーのツタも同じ位置
+            case CAVE_VINES, CAVE_VINES_BERRIES, KELP, TWISTING_VINES, WEEPING_VINES -> new Offset[] {
+                    new Offset(-0.34f, -1.16f, -0.02f, 0.52f),
+                    new Offset(0.16f, -1.08f, 0.08f, 0.46f),
+                    new Offset(-0.06f, -1.12f, 0.16f, 0.48f),
+                    new Offset(0.08f, -1.38f, -0.04f, 0.40f)
+            };
+            // 大きなシダと高い乾燥草。低い草より少し大きい
+            case LARGE_FERN, TALL_DRY_GRASS -> new Offset[] {
+                    new Offset(-0.28f, -1.12f, 0.00f, 0.48f),
+                    new Offset(0.10f, -1.08f, 0.12f, 0.44f),
+                    ground(-0.30f, -1.76f, -0.14f, 0.50f),
+                    ground(0.14f, -1.76f, 0.06f, 0.46f)
+            };
+            // マングローブの根と、垂れ下がる芽
+            case MANGROVE_ROOTS, MANGROVE_PROPAGULE -> new Offset[] {
+                    new Offset(-0.30f, -1.00f, 0.00f, 0.38f),
+                    new Offset(0.12f, -0.98f, 0.10f, 0.34f),
+                    new Offset(-0.04f, -1.18f, 0.16f, 0.32f)
+            };
+            // 小さなドリップリーフ。体と足元
+            case SMALL_DRIPLEAF -> new Offset[] {
+                    new Offset(-0.22f, -1.00f, 0.04f, 0.36f),
+                    new Offset(0.12f, -1.10f, 0.12f, 0.32f),
+                    ground(-0.20f, -1.76f, -0.10f, 0.40f),
+                    ground(0.16f, -1.76f, 0.08f, 0.36f)
+            };
+            // スカルクヴェインと樹脂の塊。体に貼る薄い面
+            case SCULK_VEIN, RESIN_CLUMP -> new Offset[] {
+                    sheet(-0.38f, -1.00f, -0.08f, 0.06f, 0.36f, 0.24f, 0f, 0f, 0f, BlockFace.WEST, BlockFace.EAST),
+                    sheet(0.28f, -0.98f, 0.04f, 0.06f, 0.30f, 0.22f, 0f, 0f, 0f, BlockFace.EAST, BlockFace.WEST),
+                    sheet(-0.08f, -1.18f, 0.24f, 0.28f, 0.22f, 0.05f, 0f, 8f, 0f, BlockFace.SOUTH, BlockFace.NORTH)
+            };
+            // ネザーの根、スプラウト、キノコ。体と足元
+            case CRIMSON_ROOTS, WARPED_ROOTS, NETHER_SPROUTS, CRIMSON_FUNGUS, WARPED_FUNGUS -> new Offset[] {
+                    new Offset(-0.24f, -0.96f, 0.02f, 0.32f),
+                    new Offset(0.10f, -1.08f, 0.14f, 0.28f),
+                    ground(-0.26f, -1.76f, -0.12f, 0.36f),
+                    ground(0.14f, -1.76f, 0.06f, 0.32f)
             };
         };
         World world = player.getWorld();
@@ -862,6 +969,12 @@ final class CosmeticService implements Listener {
         if (data instanceof HangingMoss moss) {
             // 途中の節ではなく先端の房。垂れた見た目になる
             moss.setTip(true);
+        }
+        if (data instanceof CaveVinesPlant vines) {
+            vines.setBerries(kind == CosmeticKinds.BlockKind.CAVE_VINES_BERRIES);
+        }
+        if (data instanceof Hangable hangable && kind == CosmeticKinds.BlockKind.MANGROVE_PROPAGULE) {
+            hangable.setHanging(true);
         }
         return data;
     }
@@ -937,10 +1050,47 @@ final class CosmeticService implements Listener {
             pig.setSaddle(false);
         }
         if (entity instanceof Creeper creeper) {
-            // 右クリックとダメージは別で止めている。半径 0 と着火解除で、漏れても壊さない
-            creeper.setPowered(false);
+            // 右クリックとダメージは別で止めている。半径 0 と着火解除で、漏れても壊さない。帯電は見た目だけ残す
+            creeper.setPowered(kind == CosmeticKinds.MountKind.CHARGED_CREEPER);
             creeper.setIgnited(false);
             creeper.setExplosionRadius(0);
+        }
+        if (entity instanceof Ghast ghast) {
+            ghast.setCharging(false);
+            ghast.setExplosionPower(0);
+        }
+        if (entity instanceof Creaking creaking) {
+            creaking.deactivate();
+        }
+        if (entity instanceof PiglinAbstract piglin) {
+            piglin.setImmuneToZombification(true);
+            if (kind.baby()) {
+                piglin.setBaby(true);
+            }
+        }
+        if (entity instanceof Piglin piglin) {
+            piglin.setIsAbleToHunt(false);
+        }
+        if (entity instanceof Snowman snowman) {
+            // derp がカボチャなし。毛刈りでは外せないよう、毛刈り自体は別で止めている
+            snowman.setDerp(kind == CosmeticKinds.MountKind.SNOW_GOLEM_BARE);
+        }
+        if (entity instanceof IronGolem golem) {
+            golem.setPlayerCreated(true);
+        }
+        if (entity instanceof Dolphin dolphin) {
+            // 陸でも乾かないようにする。ダメージは別で止めている
+            dolphin.setMoistness(2400);
+            dolphin.setHasFish(false);
+        }
+        if (entity instanceof Allay allay) {
+            allay.setCanDuplicate(false);
+        }
+        if (entity instanceof Bat bat) {
+            bat.setAwake(true);
+        }
+        if (entity instanceof Ocelot ocelot) {
+            ocelot.setTrusting(true);
         }
         if (entity instanceof LivingEntity livingScaled) {
             double scale = kind.mountedScale();
@@ -994,7 +1144,7 @@ final class CosmeticService implements Listener {
                     frog.setVariant(variant);
                 }
             });
-            case FOX -> {
+            case FOX, FOX_ADULT -> {
                 if (entity instanceof Fox fox) {
                     fox.setFoxType(pickEnum(Fox.Type.class, stored));
                 }
@@ -1014,7 +1164,7 @@ final class CosmeticService implements Listener {
                     chicken.setVariant(variant);
                 }
             });
-            case COW -> applyRegistry(Cow.Variant.class, stored, variant -> {
+            case COW, COW_ADULT -> applyRegistry(Cow.Variant.class, stored, variant -> {
                 if (entity instanceof Cow cow) {
                     cow.setVariant(variant);
                 }
@@ -1039,7 +1189,7 @@ final class CosmeticService implements Listener {
                     salmon.setVariant(pickEnum(Salmon.Variant.class, stored));
                 }
             }
-            case MOOSHROOM -> {
+            case MOOSHROOM, MOOSHROOM_ADULT -> {
                 if (entity instanceof MushroomCow cow) {
                     cow.setVariant(pickEnum(MushroomCow.Variant.class, stored));
                 }
@@ -1049,12 +1199,12 @@ final class CosmeticService implements Listener {
                     nautilus.setVariant(variant);
                 }
             });
-            case PIG -> applyRegistry(Pig.Variant.class, stored, variant -> {
+            case PIG, PIG_ADULT -> applyRegistry(Pig.Variant.class, stored, variant -> {
                 if (entity instanceof Pig pig) {
                     pig.setVariant(variant);
                 }
             });
-            case SHEEP -> {
+            case SHEEP, SHEEP_ADULT -> {
                 if (entity instanceof Sheep sheep) {
                     sheep.setColor(pickEnum(DyeColor.class, stored));
                     sheep.setSheared(false);
@@ -1083,7 +1233,7 @@ final class CosmeticService implements Listener {
                     panda.setOnBack(false);
                 }
             }
-            case PUFFERFISH, PUFFERFISH_HALF, BEE, POLAR_BEAR, TURTLE, COD, SQUID, GLOW_SQUID, ARMADILLO, NAUTILUS, SNIFFER, CAMEL, SLIME, CREEPER -> {
+            case PUFFERFISH, PUFFERFISH_HALF, BEE, POLAR_BEAR, TURTLE, COD, SQUID, GLOW_SQUID, ARMADILLO, NAUTILUS, NAUTILUS_BABY, SNIFFER, CAMEL, CAMEL_HUSK, SLIME, CREEPER, CHARGED_CREEPER, ALLAY, BAT, OCELOT, SNOW_GOLEM, SNOW_GOLEM_BARE, IRON_GOLEM, DOLPHIN, GHAST, CREAKING, WARDEN, MAGMA_CUBE, PIGLIN, VEX, GUARDIAN, ELDER_GUARDIAN, RAVAGER -> {
             }
         }
     }
@@ -1520,6 +1670,30 @@ final class CosmeticService implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onCreeperPower(CreeperPowerEvent event) {
+        // 出したときの setPowered は SET_ON なので通す。雷で通常と帯電が入れ替わるのだけ止める
+        if (isOurs(event.getEntity()) && event.getCause() == CreeperPowerEvent.PowerCause.LIGHTNING) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onLaunch(ProjectileLaunchEvent event) {
+        if (event.getEntity().getShooter() instanceof Entity shooter && isOurs(shooter)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDamageBy(EntityDamageByEntityEvent event) {
+        Entity damager = event.getDamager();
+        if (isOurs(damager) || (damager instanceof Projectile projectile && projectile.getShooter() instanceof Entity shooter && isOurs(shooter))) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onChangeBlock(EntityChangeBlockEvent event) {
+        // 雪ゴーレムが足元に雪を置くのを止める。AI を切っても、この処理は残る
         if (isOurs(event.getEntity())) {
             event.setCancelled(true);
         }
